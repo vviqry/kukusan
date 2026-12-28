@@ -33,8 +33,8 @@ export default function Phase3Growth({ checks, onToggle }) {
             Dari Lapak Ramai Jadi Mesin Repeat Order
           </p>
           <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#92400E]">
-            Fokus pada aroma uap panas, tester hangat, upselling Paket Mix Rp15.000, dan
-            komunitas olahraga sore Batang Agam.
+            Fokus pada aroma uap panas, tester hangat, harga ramah Rp2.000–Rp2.500/porsi
+            (atau Paket Mix Rp4.500), dan komunitas olahraga sore Batang Agam.
           </p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function Phase3Growth({ checks, onToggle }) {
           <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2D4739]" />
           <div className="flex items-center gap-1.5 text-[12.5px] font-bold">
             <Sparkles className="h-4 w-4 text-[#D97706]" />
-            <span>Semua strategi gacor sudah dijalankan! Cek target BEP di Tab BEP.</span>
+            <span>Semua strategi gacor sudah dijalankan! Catat omzet harian di Tab Catatan.</span>
           </div>
         </div>
       )}

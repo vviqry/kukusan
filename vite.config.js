@@ -19,7 +19,7 @@ export default defineConfig({
         name: 'Kukusan Batang Agam — Execution & Gacor Playbook',
         short_name: 'Kukusan BA',
         description:
-          'Playbook interaktif, checklist operasional harian, strategi gacor, dan kalkulator BEP bisnis kuliner kukusan di Batang Agam, Payakumbuh.',
+          'Playbook interaktif, checklist operasional harian, strategi gacor, dan catatan penjualan bulanan bisnis kuliner kukusan di Batang Agam, Payakumbuh.',
         lang: 'id',
         theme_color: '#2D4739',
         background_color: '#F8F9F5',

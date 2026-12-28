@@ -1,11 +1,11 @@
 export const INITIAL_CAPITAL = 1000000;
-export const PRICE_SATUAN = 7000;
-export const PRICE_MIX = 15000;
+export const PRICE_SINGKONG = 2000;
+export const PRICE_UBI = 2500;
 
 export const STORAGE_KEYS = {
   checks: 'kukusan_batang_agam_v1_checks',
   tab: 'kukusan_batang_agam_v1_tab',
-  calc: 'kukusan_batang_agam_v1_calc',
+  salesLogs: 'kukusan_batang_agam_v1_sales_logs',
 };
 
 export const BUDGET_ALLOCATION = [
@@ -29,7 +29,7 @@ export const BUDGET_ALLOCATION = [
     id: 'buffer',
     label: 'Bahan Awal & Buffer',
     amount: 250000,
-    detail: 'Gas kaleng, kemasan, singkong/ubi/jagung/topping hari pertama',
+    detail: 'Gas kaleng, kemasan, singkong/ubi/topping hari pertama',
     color: 'bg-[#6B8E78]',
     dotColor: 'bg-[#6B8E78]',
   },
@@ -59,7 +59,7 @@ export const PHASE_1_ITEMS = [
   },
   {
     id: 'p1-4',
-    title: 'Cetak spanduk/banner meja depan ukuran 120x60 cm (±Rp80.000) dengan tulisan besar: "KUKUSAN HANGAT & SEHAT — Mulai Rp5.000".',
+    title: 'Cetak spanduk/banner meja depan ukuran 120x60 cm (±Rp80.000) dengan tulisan besar: "KUKUSAN HANGAT & SEHAT — Mulai Rp2.000".',
     estimatedCost: 80000,
     priceLabel: '±Rp80.000',
     tag: 'Branding',
@@ -90,7 +90,7 @@ export const PHASE_1_ITEMS = [
 export const PHASE_2_ITEMS = [
   {
     id: 'p2-1',
-    title: 'Belanja bahan segar pagi hari di Pasar Ibuh Payakumbuh (Singkong pulen, ubi madu/ungu, jagung manis, kelapa parut muda).',
+    title: 'Belanja bahan segar pagi hari di Pasar Ibuh Payakumbuh (Singkong pulen, ubi madu/ungu, kelapa parut muda).',
     timeTag: 'Pagi • Pasar Ibuh',
   },
   {
@@ -123,7 +123,7 @@ export const PHASE_3_ITEMS = [
   },
   {
     id: 'p3-2',
-    title: 'Terapkan Upselling Paket Mix: Tawarkan "Paket Mix Komplit Rp15.000" (ubi + singkong + jagung) ke pengunjung yang datang berdua atau bersama keluarga.',
+    title: 'Terapkan Upselling Paket Hemat: Tawarkan "Paket Mix Singkong & Ubi Rp4.500" (Singkong Rp2.000 + Ubi Rp2.500) atau paket borongan Rp10.000 ke pengunjung yang datang berdua atau bersama keluarga.',
     strategyTag: 'Upselling',
   },
   {
@@ -149,11 +149,86 @@ export const ALL_CHECKLIST_ITEMS = [
   ...PHASE_3_ITEMS,
 ];
 
-export const CALC_PRESETS = [
-  { id: 'santai', label: 'Hari Santai', satuan: 12, mix: 5, dailyCost: 85000 },
-  { id: 'normal', label: 'Target Normal', satuan: 20, mix: 10, dailyCost: 130000 },
-  { id: 'gacor', label: 'Hari Gacor', satuan: 35, mix: 18, dailyCost: 210000 },
+const MONTHS_FULL_ID = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
+
+const MONTHS_SHORT_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+const DAYS_SHORT_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+export function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getCurrentMonthKey() {
+  return getTodayDateString().slice(0, 7);
+}
+
+export function formatMonthPeriod(monthKey) {
+  const [yStr, mStr] = String(monthKey || '').split('-');
+  const y = Number.parseInt(yStr, 10);
+  const m = Number.parseInt(mStr, 10);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || m < 1 || m > 12) {
+    return monthKey;
+  }
+  return `${MONTHS_FULL_ID[m - 1]} ${y}`;
+}
+
+export function formatShortDateId(dateStr) {
+  const [yStr, mStr, dStr] = String(dateStr || '').split('-');
+  const y = Number.parseInt(yStr, 10);
+  const m = Number.parseInt(mStr, 10);
+  const d = Number.parseInt(dStr, 10);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
+    return dateStr;
+  }
+  const dateObj = new Date(y, m - 1, d);
+  const dayName = DAYS_SHORT_ID[dateObj.getDay()];
+  const monthName = MONTHS_SHORT_ID[dateObj.getMonth()];
+  return `${dayName}, ${d} ${monthName} ${y}`;
+}
+
+export function shiftMonthKey(monthKey, delta) {
+  const [yStr, mStr] = String(monthKey || '').split('-');
+  const y = Number.parseInt(yStr, 10);
+  const m = Number.parseInt(mStr, 10);
+  if (!Number.isFinite(y) || !Number.isFinite(m)) {
+    return getCurrentMonthKey();
+  }
+  const shifted = new Date(y, m - 1 + delta, 1);
+  const nextY = shifted.getFullYear();
+  const nextM = String(shifted.getMonth() + 1).padStart(2, '0');
+  return `${nextY}-${nextM}`;
+}
 
 export function formatRupiah(value) {
   const num = Number.isFinite(value) ? Math.round(value) : 0;

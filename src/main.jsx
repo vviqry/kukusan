@@ -4,6 +4,17 @@ import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 import App from './App.jsx';
 
+if ('serviceWorker' in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+}
+
 registerSW({
   immediate: true,
   onOfflineReady() {

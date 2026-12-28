@@ -12,11 +12,11 @@ import TabNav from './components/TabNav';
 import Phase1Setup from './components/Phase1Setup';
 import Phase2Daily from './components/Phase2Daily';
 import Phase3Growth from './components/Phase3Growth';
-import BepCalculator from './components/BepCalculator';
+import MonthlySalesLog from './components/MonthlySalesLog';
 import ResetModal from './components/ResetModal';
 import InstallPwaBanner from './components/InstallPwaBanner';
 
-const VALID_TABS = new Set(['phase1', 'phase2', 'phase3', 'calculator']);
+const VALID_TABS = new Set(['phase1', 'phase2', 'phase3', 'sales']);
 
 function loadJson(key, fallback) {
   try {
@@ -29,24 +29,45 @@ function loadJson(key, fallback) {
   }
 }
 
+function loadSalesLogs() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.salesLogs);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          typeof item.id === 'string' &&
+          typeof item.date === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+      )
+      .map((item) => ({
+        id: item.id,
+        date: item.date,
+        singkong: Math.max(0, Number.parseInt(item.singkong, 10) || 0),
+        ubi: Math.max(0, Number.parseInt(item.ubi, 10) || 0),
+        dailyCost: Math.max(0, Number.parseInt(item.dailyCost, 10) || 0),
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const [checks, setChecks] = useState(() => loadJson(STORAGE_KEYS.checks, {}));
   const [activeTab, setActiveTab] = useState(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEYS.tab);
+      if (saved === 'calculator') return 'sales';
       return saved && VALID_TABS.has(saved) ? saved : 'phase1';
     } catch {
       return 'phase1';
     }
   });
-  const [calc, setCalc] = useState(() => {
-    const saved = loadJson(STORAGE_KEYS.calc, {});
-    return {
-      satuan: Number(saved.satuan) || 0,
-      mix: Number(saved.mix) || 0,
-      dailyCost: Number(saved.dailyCost) || 0,
-    };
-  });
+  const [salesLogs, setSalesLogs] = useState(() => loadSalesLogs());
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [isOnline, setIsOnline] = useState(() =>
@@ -72,11 +93,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.calc, JSON.stringify(calc));
+      window.localStorage.setItem(STORAGE_KEYS.salesLogs, JSON.stringify(salesLogs));
     } catch {
       // Ignore storage quota errors
     }
-  }, [calc]);
+  }, [salesLogs]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -128,6 +149,51 @@ export default function App() {
     showToast('Checklist harian di-reset! Progres Fase 1 & 3 tetap aman.');
   };
 
+  const handleSaveLog = ({ id, date, singkong, ubi, dailyCost }) => {
+    const normalized = {
+      date,
+      singkong: Math.max(0, Number.parseInt(singkong, 10) || 0),
+      ubi: Math.max(0, Number.parseInt(ubi, 10) || 0),
+      dailyCost: Math.max(0, Number.parseInt(dailyCost, 10) || 0),
+    };
+
+    if (id) {
+      setSalesLogs((prev) =>
+        prev
+          .filter((entry) => entry.id === id || entry.date !== normalized.date)
+          .map((entry) => (entry.id === id ? { ...entry, ...normalized } : entry))
+      );
+      showToast('Catatan penjualan berhasil diperbarui!');
+      return;
+    }
+
+    const updatedExisting = salesLogs.some((entry) => entry.date === normalized.date);
+    setSalesLogs((prev) => {
+      const existing = prev.find((entry) => entry.date === normalized.date);
+      if (existing) {
+        return prev.map((entry) =>
+          entry.id === existing.id ? { ...entry, ...normalized } : entry
+        );
+      }
+      const newEntry = {
+        id: `sale-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        ...normalized,
+      };
+      return [...prev, newEntry];
+    });
+
+    showToast(
+      updatedExisting
+        ? 'Catatan tanggal tersebut diperbarui!'
+        : 'Catatan penjualan berhasil disimpan!'
+    );
+  };
+
+  const handleDeleteLog = (id) => {
+    setSalesLogs((prev) => prev.filter((entry) => entry.id !== id));
+    showToast('Catatan penjualan berhasil dihapus.');
+  };
+
   const counts = useMemo(() => {
     const p1Done = PHASE_1_ITEMS.filter((item) => checks[item.id]).length;
     const p2Done = PHASE_2_ITEMS.filter((item) => checks[item.id]).length;
@@ -175,8 +241,13 @@ export default function App() {
         {activeTab === 'phase3' && (
           <Phase3Growth checks={checks} onToggle={handleToggleItem} />
         )}
-        {activeTab === 'calculator' && (
-          <BepCalculator calc={calc} onChangeCalc={setCalc} />
+        {activeTab === 'sales' && (
+          <MonthlySalesLog
+            salesLogs={salesLogs}
+            onSaveLog={handleSaveLog}
+            onDeleteLog={handleDeleteLog}
+            onShowToast={showToast}
+          />
         )}
       </main>
 

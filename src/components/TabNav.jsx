@@ -1,4 +1,4 @@
-import { Calculator, Flame, ShoppingBag, Sparkles } from 'lucide-react';
+import { ClipboardList, Flame, ShoppingBag, Sparkles } from 'lucide-react';
 
 export default function TabNav({ activeTab, onChangeTab, counts }) {
   const tabs = [
@@ -24,10 +24,10 @@ export default function TabNav({ activeTab, onChangeTab, counts }) {
       isDone: counts.phase3.done === counts.phase3.total,
     },
     {
-      id: 'calculator',
-      label: 'BEP',
-      sub: 'Omzet',
-      icon: Calculator,
+      id: 'sales',
+      label: 'Catatan',
+      sub: 'Bulanan',
+      icon: ClipboardList,
       isDone: false,
     },
   ];
