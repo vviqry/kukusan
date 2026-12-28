@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, HardDrive } from 'lucide-react';
+import { CheckCircle2, HardDrive, WifiOff } from 'lucide-react';
 import {
   ALL_CHECKLIST_ITEMS,
   PHASE_1_ITEMS,
@@ -14,6 +14,7 @@ import Phase2Daily from './components/Phase2Daily';
 import Phase3Growth from './components/Phase3Growth';
 import BepCalculator from './components/BepCalculator';
 import ResetModal from './components/ResetModal';
+import InstallPwaBanner from './components/InstallPwaBanner';
 
 const VALID_TABS = new Set(['phase1', 'phase2', 'phase3', 'calculator']);
 
@@ -48,6 +49,9 @@ export default function App() {
   });
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -75,7 +79,20 @@ export default function App() {
   }, [calc]);
 
   useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    const handleOfflineReady = () => {
+      showToast('Siap dipakai offline! Playbook tersimpan di perangkat.');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('pwa-offline-ready', handleOfflineReady);
+
     return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('pwa-offline-ready', handleOfflineReady);
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }
@@ -163,11 +180,28 @@ export default function App() {
         )}
       </main>
 
+      <InstallPwaBanner />
+
       {/* Subtle Offline / Auto-Save Footer */}
-      <footer className="mx-auto max-w-lg px-4 pt-2 text-center">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E3E7DF] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#647369]">
-          <HardDrive className="h-3 w-3 text-[#2D4739]" />
-          <span>Tersimpan otomatis di browser (localStorage)</span>
+      <footer className="mx-auto max-w-lg px-4 pt-3 text-center">
+        <div
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${
+            isOnline
+              ? 'border-[#E3E7DF] bg-white/80 text-[#647369]'
+              : 'border-[#D97706]/40 bg-[#FEF3C7]/80 text-[#92400E]'
+          }`}
+        >
+          {isOnline ? (
+            <>
+              <HardDrive className="h-3 w-3 text-[#2D4739]" />
+              <span>PWA Offline-Ready • Tersimpan otomatis di browser</span>
+            </>
+          ) : (
+            <>
+              <WifiOff className="h-3 w-3 text-[#D97706]" />
+              <span>Mode Offline • Progres tetap tersimpan lokal</span>
+            </>
+          )}
         </div>
         <p className="mt-2 text-[10.5px] font-medium text-[#85928A]">
           Kukusan Batang Agam • Payakumbuh, Sumatera Barat

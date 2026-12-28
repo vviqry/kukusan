@@ -11,6 +11,7 @@ Dibangun dengan **React**, **Tailwind CSS v4**, **Lucide Icons**, dan **Vite**, 
 - **Tab 2 — Fase 2 (SOP Dapur & Persiapan Harian)**: 5 checklist operasional harian yang bisa di-reset setiap pagi.
 - **Tab 3 — Fase 3 (Strategi Bikin Gacor & Scalable)**: 5 strategi akuisisi, upselling, retensi, konten lokal, dan PO H-1.
 - **Tab 4 — Kalkulator Omzet & Balik Modal (BEP)**: Simulasi harian Porsi Satuan (`Rp7.000`), Paket Mix Komplit (`Rp15.000`), belanja bahan, laba bersih, margin, proyeksi 30 hari, dan estimasi hari balik modal.
+- **Dukungan PWA (Installable & Offline-Ready)**: Dapat dipasang ke layar utama HP (Android Chrome / iOS Safari) dan tetap berjalan tanpa koneksi internet berkat Service Worker (`vite-plugin-pwa` + Workbox).
 
 ## Cara Menjalankan
 
